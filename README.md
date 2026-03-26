@@ -17,7 +17,7 @@ Périmètre :
 
 ---
 
-## Étape 3 — Écrire le Lexer
+### Étape 3 — Écrire le Lexer
 
 Avec **ocamllex**, définir les tokens dans un fichier `.mll` :
 - Mots-clés COBOL (`MOVE`, `IF`, `PERFORM`...)
