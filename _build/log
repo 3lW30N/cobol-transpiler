@@ -1,0 +1,6 @@
+# dune init proj cobol-transpiler
+# OCAMLPARAM: unset
+# Shared cache: enabled-except-user-rules
+# Shared cache location: /Users/noemie/.cache/dune/db
+# Workspace root: /Users/noemie/IdeaProjects/cobol-transpiler
+# Auto-detected concurrency: 10

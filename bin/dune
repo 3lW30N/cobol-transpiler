@@ -1,0 +1,4 @@
+(executable
+ (public_name cobol-transpiler)
+ (name main)
+ (libraries cobol_transpiler))
