@@ -1,7 +1,11 @@
 # Transpileur COBOL vers langage algorithmique en OCaml
 
+## Objectif
+
+Générer un algorithme en langage algorithmique (anglais) à partir de code COBOL.
+
 ## Roadmap
-## Étape 1 — Comprendre la grammaire COBOL
+### Étape 1 — Comprendre la grammaire COBOL
 Périmètre :
 - Divisions : IDENTIFICATION, DATA, PROCEDURE (priorité à la dernière)
 - Instructions cibles : MOVE, IF/ELSE, PERFORM, COMPUTE, DISPLAY, STOP RUN, EVALUATE
@@ -9,7 +13,7 @@ Périmètre :
 
 ---
 
-## Étape 2 — Modéliser l'AST
+### Étape 2 — Modéliser l'AST
 
 ---
 
@@ -23,19 +27,19 @@ Avec **ocamllex**, définir les tokens dans un fichier `.mll` :
 
 ---
 
-## Étape 4 — Écrire le Parser
+### Étape 4 — Écrire le Parser
 
 Avec **Menhir**, fichier `.mly`. Traductions de la grammaire en règles BNF :
 
 ---
 
-## Étape 5 — Écrire le Pretty-Printer (algo en anglais)
+### Étape 5 — Écrire le Pretty-Printer (algo en anglais)
 
 Un module Pprint qui traverse l'AST par pattern matching et produit du texte :
 
 ---
 
-## Étape 6 — Gestion d'un fichier complet
+### Étape 6 — Gestion d'un fichier complet
 
 Assembler le pipeline bout en bout :
 ```
@@ -44,14 +48,14 @@ fichier .cbl → Lexer → token list → Parser → AST → Pprint → texte
 
 ---
 
-## Étape 7 — Support projet multi-fichiers + Copybooks
+### Étape 7 — Support projet multi-fichiers + Copybooks
 
 Résolution des `COPY "fichier.cpy"` : lire le copybook, insérer l'AST au bon endroit.
 Puis traiter plusieurs `.cbl` en ordre de dépendances (graphe simple, tri topologique).
 
 ---
 
-## Étape 8 — Enrichissement sémantique
+### Étape 8 — Enrichissement sémantique
 
 - Détecter les patterns métier (`PERFORM UNTIL` → "Repeat until...")
 - Nommer les procédures de façon lisible
@@ -59,7 +63,7 @@ Puis traiter plusieurs `.cbl` en ordre de dépendances (graphe simple, tri topol
 
 ---
 
-## Ordre des dépendances
+### Ordre des dépendances
 ```
 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
                 ↑
