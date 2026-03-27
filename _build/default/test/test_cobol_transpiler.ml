@@ -71,10 +71,61 @@ let test_example_file () =
   assert_true (contains_token tokens (Lexer.String "Alice"))
 	"String literal Alice should be parsed"
 
+let parse_or_fail source =
+  match Parser.parse_source source with
+  | Ok program -> program
+  | Error msg -> fail ("Parser error: " ^ msg)
+
+let parse_file_or_fail path =
+  match Parser.parse_file path with
+  | Ok program -> program
+  | Error msg -> fail ("Parser error: " ^ msg)
+
+let has_statement predicate statements = List.exists predicate statements
+
+let test_parser_if_else () =
+  let source =
+  "000100 PROCEDURE DIVISION.\n"
+  ^ "000200 IF WS-AGE > 18\n"
+  ^ "000300     DISPLAY \"Majeur\"\n"
+  ^ "000400 ELSE\n"
+  ^ "000500     DISPLAY \"Mineur\"\n"
+  ^ "000600 END-IF\n"
+  ^ "000700 STOP RUN.\n"
+  in
+  let program = parse_or_fail source in
+  assert_true
+  (has_statement
+     (function
+     | Ast.If (_, then_branch, else_branch) -> then_branch <> [] && else_branch <> []
+     | _ -> false)
+     program.Ast.statements)
+  "IF/ELSE should be parsed as a structured Ast.If";
+  assert_true
+  (has_statement (function Ast.StopRun -> true | _ -> false) program.Ast.statements)
+  "STOP RUN should be parsed"
+
+let test_parser_on_example_file () =
+  let program = parse_file_or_fail (resolve_example_path ()) in
+  assert_true (List.length program.Ast.statements > 0)
+  "Parser should produce at least one statement for example.cbl";
+  assert_true
+  (has_statement (function Ast.Move _ -> true | _ -> false) program.Ast.statements)
+  "Parser should detect MOVE statements";
+  assert_true
+  (has_statement (function Ast.Display _ -> true | _ -> false) program.Ast.statements)
+  "Parser should detect DISPLAY statements";
+  assert_true
+  (has_statement (function Ast.StopRun -> true | _ -> false) program.Ast.statements)
+  "Parser should detect STOP RUN"
+
 let () =
   test_keywords_and_identifiers ();
   test_comments_and_inline_comments ();
   test_example_file ();
-  print_endline "All lexer tests passed."
+  test_parser_if_else ();
+  test_parser_on_example_file ();
+  print_endline "All lexer/parser tests passed."
+
 
 
