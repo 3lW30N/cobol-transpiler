@@ -1,0 +1,5 @@
+*.ml linguist-language=OCaml
+*.mli linguist-language=OCaml
+*.ml linguist-detectable=true
+*.ml linguist-vendored=false
+*.ml linguist-generated=false
