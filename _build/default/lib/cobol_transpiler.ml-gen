@@ -8,3 +8,6 @@ module Lexer = Cobol_transpiler__Lexer
 
 (** @canonical Cobol_transpiler.Parser *)
 module Parser = Cobol_transpiler__Parser
+
+(** @canonical Cobol_transpiler.Pprint *)
+module Pprint = Cobol_transpiler__Pprint

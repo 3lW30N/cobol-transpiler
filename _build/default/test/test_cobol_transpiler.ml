@@ -83,6 +83,15 @@ let parse_file_or_fail path =
 
 let has_statement predicate statements = List.exists predicate statements
 
+let contains_substring text part =
+  let n = String.length text and m = String.length part in
+  let rec loop i =
+    if i + m > n then false
+    else if String.sub text i m = part then true
+    else loop (i + 1)
+  in
+  if m = 0 then true else loop 0
+
 let test_parser_if_else () =
   let source =
   "000100 PROCEDURE DIVISION.\n"
@@ -119,13 +128,41 @@ let test_parser_on_example_file () =
   (has_statement (function Ast.StopRun -> true | _ -> false) program.Ast.statements)
   "Parser should detect STOP RUN"
 
+let test_pprint_basic () =
+  let source =
+    "000100 PROCEDURE DIVISION.\n"
+    ^ "000200 MOVE 42 TO WS-AGE.\n"
+    ^ "000300 DISPLAY \"Age\" WS-AGE.\n"
+    ^ "000400 STOP RUN.\n"
+  in
+  let program = parse_or_fail source in
+  let rendered = Pprint.string_of_program program in
+  assert_true (contains_substring rendered "Set WS-AGE to 42.")
+    "Pprint should render MOVE as 'Set <dst> to <src>.'";
+  assert_true (contains_substring rendered "Print \"Age\" WS-AGE.")
+    "Pprint should render DISPLAY as 'Print ...'";
+  assert_true (contains_substring rendered "Stop.")
+    "Pprint should render STOP RUN as 'Stop.'"
+
+let test_pprint_on_example_file () =
+  let program = parse_file_or_fail (resolve_example_path ()) in
+  let rendered = Pprint.string_of_program program in
+  assert_true (contains_substring rendered "Set WS-PRENOM to \"Alice\".")
+    "Pprint output should include a translated MOVE from example.cbl";
+  assert_true (contains_substring rendered "If WS-AGE > 18 then")
+    "Pprint output should include translated IF from example.cbl";
+  assert_true (contains_substring rendered "Stop.")
+    "Pprint output should include translated STOP RUN from example.cbl"
+
 let () =
   test_keywords_and_identifiers ();
   test_comments_and_inline_comments ();
   test_example_file ();
   test_parser_if_else ();
   test_parser_on_example_file ();
-  print_endline "All lexer/parser tests passed."
+  test_pprint_basic ();
+  test_pprint_on_example_file ();
+  print_endline "All lexer/parser/pprint tests passed."
 
 
 

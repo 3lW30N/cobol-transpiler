@@ -1,72 +1,92 @@
-# Transpileur COBOL vers langage algorithmique en OCaml
+# Transpileur COBOL vers pseudo-algorithme (OCaml)
 
 ## Objectif
 
-Générer un algorithme en langage algorithmique (anglais) à partir de code COBOL.
+Transformer un fichier COBOL en texte algorithmique lisible en anglais.
 
-## Roadmap
-### Étape 1 — Comprendre la grammaire COBOL
-Périmètre :
-- Divisions : IDENTIFICATION, DATA, PROCEDURE (priorité à la dernière)
-- Instructions cibles : MOVE, IF/ELSE, PERFORM, COMPUTE, DISPLAY, STOP RUN, EVALUATE
-- Format fixe uniquement au début (colonnes 7-72), le format libre c'est pour plus tard
+Pipeline actuel :
 
----
-
-### Étape 2 — Modéliser l'AST
-
----
-
-### Étape 3 — Écrire le Lexer
-
-Avec **ocamllex**, définir les tokens dans un fichier `.mll` :
-- Mots-clés COBOL (`MOVE`, `IF`, `PERFORM`...)
-- Identifiants, littéraux numériques et strings
-- Gestion des colonnes fixes (ignorer colonnes 1-6 et 73+)
-- Commentaires (ligne qui commence par `*` en colonne 7)
-
----
-
-### Étape 4 — Écrire le Parser
-
-Avec **Menhir**, fichier `.mly`. Traductions de la grammaire en règles BNF :
-
----
-
-### Étape 5 — Écrire le Pretty-Printer (algo en anglais)
-
-Un module Pprint qui traverse l'AST par pattern matching et produit du texte :
-
----
-
-### Étape 6 — Gestion d'un fichier complet
-
-Assembler le pipeline bout en bout :
-```
-fichier .cbl → Lexer → token list → Parser → AST → Pprint → texte
+```text
+fichier .cbl -> Lexer -> token list -> Parser -> AST -> Pprint -> texte
 ```
 
----
+## Etat actuel
 
-### Étape 7 — Support projet multi-fichiers + Copybooks
+Le projet contient deja :
 
-Résolution des `COPY "fichier.cpy"` : lire le copybook, insérer l'AST au bon endroit.
-Puis traiter plusieurs `.cbl` en ordre de dépendances (graphe simple, tri topologique).
+- un `Lexer` manuel (`lib/lexer.ml`),
+- un `Parser` manuel (`lib/parser.ml`),
+- un AST (`lib/ast.ml`),
+- un pretty-printer (`lib/pprint.ml`),
+- des tests (`test/test_cobol_transpiler.ml`).
 
----
+### Sous-ensemble COBOL supporte
 
-### Étape 8 — Enrichissement sémantique
+Parsing structurel actuellement implemente :
 
-- Détecter les patterns métier (`PERFORM UNTIL` → "Repeat until...")
-- Nommer les procédures de façon lisible
-- Inférer des blocs logiques depuis la structure des données
+- `MOVE <expr> TO <expr>`
+- `DISPLAY ...`
+- `IF <expr> <op> <expr> ... ELSE ... END-IF`
+- `STOP RUN`
 
----
+Le parseur demarre a partir de `PROCEDURE DIVISION`.
 
-### Ordre des dépendances
+### Lexer (format fixe)
+
+Regles principales actuellement gerees :
+
+- colonnes `1-6` ignorees,
+- contenu apres la colonne `72` ignore,
+- commentaires `*>` (ligne entiere et inline),
+- identifiants COBOL, nombres, chaines, operateurs et ponctuation.
+
+## Executer
+
+Executer le transpileur sur `test/example.cbl` :
+
+```bash
+dune exec cobol-transpiler
 ```
-0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
-                ↑
-           (itératif, on revient sur l'AST à chaque nouvelle construction supportée)
+
+Executer sur un autre fichier :
+
+```bash
+dune exec cobol-transpiler -- path/to/program.cbl
 ```
-Les étapes 2, 3, 4 forment une boucle : chaque nouvelle construction COBOL à supporter fait modifier l'AST, étendre le lexer, et ajouter une règle au parser.
+
+## Tester
+
+```bash
+dune test
+```
+
+## Exemple de sortie (style Pprint)
+
+Pour des instructions COBOL simples :
+
+```text
+MOVE "Alice" TO WS-PRENOM
+DISPLAY "Hello" WS-PRENOM
+STOP RUN.
+```
+
+Le pretty-printer produit :
+
+```text
+Set WS-PRENOM to "Alice".
+Print "Hello" WS-PRENOM.
+Stop.
+```
+
+## Limites actuelles
+
+- Pas encore de support structurel pour `PERFORM`, `COMPUTE`, `EVALUATE`, `STRING`, `INSPECT`.
+- Gestion des erreurs encore simple (messages textuels sans positions precises).
+- Format libre COBOL non gere pour l'instant.
+
+## Prochaines etapes
+
+1. Etendre l'AST et le parser (`PERFORM`, `COMPUTE`, `EVALUATE`).
+2. Ajouter des erreurs parseur avec ligne/colonne.
+3. Raffiner le `Pprint` (blocs plus riches, formatage configurable).
+4. Ajouter le support copybooks/multi-fichiers.
